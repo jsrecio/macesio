@@ -1,0 +1,57 @@
+model: "ScaleShiftMACE"
+
+# arquitectura baseline (equilibrada)
+num_channels: 64
+max_L: 1
+r_max: 6.0
+
+name: "ch64_L1_r6"
+
+model_dir: "MACE_models"
+log_dir: "MACE_models"
+checkpoints_dir: "MACE_models"
+results_dir: "MACE_models"
+
+train_file: "SiO2_train.extxyz"
+test_file: "SiO2_test.extxyz"
+valid_fraction: 0.10
+
+energy_key: "energy"
+forces_key: "forces"
+
+E0s: "average"
+
+device: cuda
+batch_size: 8
+valid_batch_size: 10
+
+max_num_epochs: 50
+patience: 10
+
+seed: 123
+
+# optimización
+optimizer: adam
+lr: 0.01
+amsgrad: true
+
+scheduler: ReduceLROnPlateau
+lr_factor: 0.8
+scheduler_patience: 20
+
+ema: true
+ema_decay: 0.995
+
+clip_grad: 100.0
+
+# pérdida
+loss: weighted
+energy_weight: 1.0
+forces_weight: 1.0
+stress_weight: 10.0
+
+compute_forces: true
+compute_stress: true
+
+save_cpu: true
+keep_checkpoints: true

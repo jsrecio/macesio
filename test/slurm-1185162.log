@@ -1,0 +1,55 @@
+Job started at
+Wed Apr 22 15:35:59 UTC 2026
+Running on node(s): r2n7
+Python executable:
+/media/beegfs/home/t507/t507525/envs/mace_env/bin/python
+torch 2.10.0+cu128
+cuda available? True
+gpu count: 1
+Wed Apr 22 15:36:08 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 545.23.08              Driver Version: 545.23.08    CUDA Version: 12.3     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  NVIDIA L40S                    On  | 00000000:01:00.0 Off |                    0 |
+| N/A   26C    P8              33W / 350W |      3MiB / 46068MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Starting MD...
+Epot: -7121.567383  Ekin: 0.553817  T: 357.04 K
+Epot: -7121.205457  Ekin: 0.202435  T: 130.51 K
+Epot: -7121.229225  Ekin: 0.214343  T: 138.19 K
+Epot: -7121.325237  Ekin: 0.317907  T: 204.95 K
+Epot: -7121.314051  Ekin: 0.328581  T: 211.83 K
+Epot: -7121.239272  Ekin: 0.250194  T: 161.30 K
+Epot: -7121.348996  Ekin: 0.361179  T: 232.85 K
+Epot: -7121.302377  Ekin: 0.288216  T: 185.81 K
+Epot: -7121.321356  Ekin: 0.317516  T: 204.70 K
+Epot: -7121.279263  Ekin: 0.270217  T: 174.21 K
+Epot: -7121.305795  Ekin: 0.308600  T: 198.95 K
+Epot: -7121.273975  Ekin: 0.300438  T: 193.69 K
+Epot: -7121.208318  Ekin: 0.233193  T: 150.34 K
+Epot: -7121.313976  Ekin: 0.336506  T: 216.94 K
+Epot: -7121.297355  Ekin: 0.366625  T: 236.36 K
+Epot: -7121.201190  Ekin: 0.288882  T: 186.24 K
+Epot: -7121.305725  Ekin: 0.383423  T: 247.19 K
+Epot: -7121.189249  Ekin: 0.281972  T: 181.79 K
+Epot: -7121.204976  Ekin: 0.270710  T: 174.53 K
+Epot: -7121.386749  Ekin: 0.473672  T: 305.37 K
+Epot: -7121.247823  Ekin: 0.329601  T: 212.49 K
+MD finished
+Job finished at
+Wed Apr 22 15:36:36 UTC 2026
+Total execution time: 37 seconds

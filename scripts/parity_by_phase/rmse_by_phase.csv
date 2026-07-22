@@ -1,0 +1,8 @@
+phase,n_configs,n_force_components,RMSE_E_meV_per_atom,RMSE_F_meV_per_A,figure
+a-cristobalite,440,271656,1.191174,14.298060,a-cristobalite_parity.png
+a-tridymite,826,694656,0.497699,16.157167,a-tridymite_parity.png
+b-cristobalite,130,61776,2.283215,19.620709,b-cristobalite_parity.png
+b-quartz,358,253962,1.286262,12.976729,b-quartz_parity.png
+coesite,3770,3236688,0.337738,12.857834,coesite_parity.png
+quartz,520,360828,0.991938,16.766025,quartz_parity.png
+stishovite,208,147888,1.726195,26.732412,stishovite_parity.png
