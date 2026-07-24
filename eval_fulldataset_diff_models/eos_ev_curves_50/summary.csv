@@ -1,0 +1,8 @@
+phase,n_points,figure,csv
+a-cristobalite,22,a-cristobalite_ev.png,a-cristobalite_ev.csv
+a-tridymite,24,a-tridymite_ev.png,a-tridymite_ev.csv
+b-cristobalite,26,b-cristobalite_ev.png,b-cristobalite_ev.csv
+b-quartz,10,b-quartz_ev.png,b-quartz_ev.csv
+coesite,26,coesite_ev.png,coesite_ev.csv
+quartz,26,quartz_ev.png,quartz_ev.csv
+stishovite,26,stishovite_ev.png,stishovite_ev.csv

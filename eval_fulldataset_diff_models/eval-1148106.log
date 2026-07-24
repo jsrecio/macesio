@@ -1,0 +1,7 @@
+Job started at
+Fri Apr 10 11:46:01 UTC 2026
+Running on node(s): r2n4
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Job finished at
+Fri Apr 10 11:50:38 UTC 2026
+Total execution time: 277 seconds
