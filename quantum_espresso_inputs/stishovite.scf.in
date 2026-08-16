@@ -1,0 +1,44 @@
+&control
+ title='crystal',
+ prefix='crystal',
+ pseudo_dir='../pseudopotentials',
+ calculation='vc-relax',
+ forc_conv_thr=1e-4,
+ etot_conv_thr=1e-5,
+/
+&system
+ ibrav=0,
+ nat=6,
+ ntyp=2,
+ ecutwfc=80.0,
+ ecutrho=800.0,
+ vdw_corr='xdm',
+/
+&electrons
+ diagonalization='cg',
+ conv_thr = 1d-10,
+/
+&ions
+/
+&cell
+ cell_dofree='shape',
+/
+ATOMIC_SPECIES
+O    15.999400 o.UPF
+Si    28.085500 si.UPF
+
+ATOMIC_POSITIONS crystal
+Si            0.0000000000        0.0000000000        0.0000000000
+Si            0.5000000000        0.5000000000        0.5000000000
+O             0.3063852250        0.3063852250        0.0000000000
+O             0.6936147750        0.6936147750        0.0000000000
+O             0.8063852250        0.1936147750        0.5000000000
+O             0.1936147750        0.8063852250        0.5000000000
+
+K_POINTS automatic
+4 4 6 1 1 1
+
+CELL_PARAMETERS bohr
+   7.959855078   0.000000000   0.000000000
+   0.000000000   7.959855078   0.000000000
+   0.000000000   0.000000000   5.072931304
