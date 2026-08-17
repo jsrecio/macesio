@@ -1,68 +1,69 @@
-```markdown
 # MACE interatomic potential for SiO₂
 
-This repository contains the files used to train, evaluate, and test a MACE machine-learning interatomic potential for silicon dioxide (SiO₂).
+This repository contains the files used to train and evaluate a MACE machine-learning interatomic potential for crystalline silicon dioxide (SiO₂).
 
-MACE (Message Passing Atomic Cluster Expansion) is an equivariant machine-learning framework for atomistic simulations. It is designed to reproduce reference energies and forces obtained from first-principles calculations while enabling simulations at a substantially lower computational cost.
+[MACE](https://github.com/ACEsuit/mace) (Message Passing Atomic Cluster Expansion) is an equivariant machine-learning framework for atomistic simulations. The potential in this repository was trained to reproduce reference DFT energies, forces, and stresses while enabling simulations at a substantially lower computational cost.
 
-The project includes the trained model, training configuration, data-splitting information, evaluation scripts, selected validation results, and a small example used to verify that the potential can be loaded and executed correctly.
+The repository provides:
+
+- trained and compiled models obtained with 25%, 50%, 75%, and 100% of the training data;
+- the training configuration and SLURM submission scripts;
+- scripts and selected results for accuracy and equation-of-state analyses;
+- representative Quantum ESPRESSO inputs for seven crystalline SiO₂ polymorphs;
+- a small molecular-dynamics example for checking that a model can be loaded and run.
 
 ## Dataset
 
 The training and test datasets are archived separately on Zenodo:
 
-[Access the SiO₂ dataset on Zenodo](https://doi.org/10.5281/zenodo.21531329)
+**[Training and Test Datasets for a MACE Interatomic Potential for SiO₂](https://doi.org/10.5281/zenodo.21531329)**
 
-**DOI:** `10.5281/zenodo.21531329`
+DOI: `10.5281/zenodo.21531329`
 
-The deposited files are:
+The archive contains:
 
-- `SiO2_train.extxyz`: training dataset. A validation subset is generated internally from this file during MACE training.
-- `SiO2_test.extxyz`: independent test dataset used for the final evaluation of the model.
+- `SiO2_train.extxyz`: training data. MACE generates a validation subset internally from this file.
+- `SiO2_test.extxyz`: independent test data used for the final model evaluation.
 
-The datasets contain DFT energies, atomic forces, and structural information for several crystalline SiO₂ polymorphs. They include equation-of-state configurations, small-displacement configurations, and randomly distorted structures.
+The datasets include DFT energies, atomic forces, stresses, and structural metadata for several crystalline SiO₂ polymorphs. They contain equation-of-state configurations, small-displacement configurations, and randomly distorted structures.
+
+The original randomized 90/10 train-test partition can be reproduced with [`scripts/split_dataset.py`](scripts/split_dataset.py) using seed 123. Large datasets and generated prediction files are intentionally kept outside the Git repository.
 
 ## Repository structure
 
 ```text
 macesio/
-├── data/
-│   └── ch64_L1_r6_valid_indices_123.txt
-│
 ├── models/
-│   ├── ch64_L1_r6.model
-│   ├── ch64_L1_r6_compiled.model
-│   └── ch64_L1_r6_run-123_train.txt
-│
+│   ├── 25/
+│   ├── 50/
+│   ├── 75/
+│   └── 100/
 ├── training/
-│   ├── config/
-│   │   └── config.yml
+│   ├── config/config.yml
 │   └── submit_mace_gpu.cmd
-│
 ├── scripts/
 │   ├── split_dataset.py
 │   ├── parity_by_phase.py
 │   ├── error_threshold_plots.py
 │   └── eos_script.py
-│
 ├── evaluation/
-│   ├── submit_eval.cmd
-│   └── eos_dataset_size/
-│       ├── eos_script_25.py
-│       ├── eos_script_50.py
-│       ├── eos_script_75.py
-│       ├── submit_eval_25.cmd
-│       ├── submit_eval_50.cmd
-│       ├── submit_eval_75.cmd
-│       ├── eos_ev_curves_25/
-│       ├── eos_ev_curves_50/
-│       └── eos_ev_curves_75/
-│
+│   └── submit_eval.cmd
+├── eval_eos_dataset_size/
+│   ├── eos_script_25.py
+│   ├── eos_script_50.py
+│   ├── eos_script_75.py
+│   ├── submit_eval_25.cmd
+│   ├── submit_eval_50.cmd
+│   ├── submit_eval_75.cmd
+│   ├── eos_ev_curves_25/
+│   ├── eos_ev_curves_50/
+│   └── eos_ev_curves_75/
+├── quantum_espresso_inputs/
+├── pseudopotentials/
 ├── results/
 │   ├── parity_by_phase/
 │   ├── error_threshold_plots/
 │   └── eos_ev_curves/
-│
 └── test/
     ├── run_test.py
     ├── submit_gpu.cmd
@@ -72,128 +73,82 @@ macesio/
 
 ## Trained models
 
-The `models/` directory contains:
+The [`models/`](models/) directory is organized by the percentage of the original training dataset used:
 
-- `ch64_L1_r6.model`: trained MACE model.
-- `ch64_L1_r6_compiled.model`: compiled version of the model intended for inference.
-- `ch64_L1_r6_run-123_train.txt`: training metrics and training history.
+| Directory | Training-data fraction | Contents |
+| --- | ---: | --- |
+| `models/25/` | 25% | Trained model, compiled model, and training log |
+| `models/50/` | 50% | Trained model, compiled model, and training log |
+| `models/75/` | 75% | Trained model, compiled model, and training log |
+| `models/100/` | 100% | Trained model, compiled model, and training log |
 
-The model name describes the main architectural parameters:
+Each directory contains:
 
-- `ch64`: 64 feature channels.
-- `L1`: maximum message symmetry order of 1.
-- `r6`: cutoff radius of 6 Å.
+- `ch64_L1_r6.model`: trained MACE model;
+- `ch64_L1_r6_compiled.model`: compiled model for inference;
+- `ch64_L1_r6_run-123_train.txt`: training metrics and history.
 
-Intermediate checkpoints and temporary training files are not included.
+The model name summarizes its main architectural parameters: 64 feature channels (`ch64`), a maximum message symmetry order of 1 (`L1`), and a 6 Å cutoff radius (`r6`). The 100% model is the main model; the smaller-data variants are provided for the training-set-size comparison.
 
-## Training configuration
+## Training
 
-The MACE training parameters are stored in:
+The main MACE configuration is available at [`training/config/config.yml`](training/config/config.yml). It records the architecture, data paths, validation fraction, random seed, optimization settings, loss weights, and output directories.
 
-```text
-training/config/config.yml
-```
+Training was submitted to a GPU-based SLURM system with [`training/submit_mace_gpu.cmd`](training/submit_mace_gpu.cmd). Paths to datasets, environments, and output directories in the configuration or submission script may need to be adapted for another system.
 
-The configuration defines the model architecture, dataset paths, validation split, random seed, optimization settings, loss-function weights, and output directories.
+## Reference Quantum ESPRESSO calculations
 
-The SLURM submission script used to launch training on a GPU-based computing system is:
+[`quantum_espresso_inputs/`](quantum_espresso_inputs/) contains representative Quantum ESPRESSO calculation inputs for:
 
-```text
-training/submit_mace_gpu.cmd
-```
+- α-cristobalite;
+- α-tridymite;
+- β-cristobalite;
+- β-quartz;
+- coesite;
+- quartz;
+- stishovite.
 
-The validation subset was selected from the training dataset using the indices stored in:
+The input files reference the pseudopotential filenames stored in [`pseudopotentials/`](pseudopotentials/) through `pseudo_dir='../pseudopotentials'`. These files document representative first-principles settings used to generate reference structures and data; users should verify paths, software compatibility, and computational parameters before submitting calculations on a different system.
 
-```text
-data/ch64_L1_r6_valid_indices_123.txt
-```
+## Evaluation and results
 
-## Evaluation
+The repository includes scripts and selected outputs for assessing model accuracy and physical consistency:
 
-The repository contains scripts and selected results for evaluating the accuracy and physical consistency of the trained model.
+- [`scripts/parity_by_phase.py`](scripts/parity_by_phase.py) generates energy and force parity plots and phase-resolved RMSE values;
+- [`scripts/error_threshold_plots.py`](scripts/error_threshold_plots.py) identifies configurations above selected energy and force error thresholds;
+- [`scripts/eos_script.py`](scripts/eos_script.py) compares DFT and MACE energy-volume curves for each phase;
+- [`evaluation/submit_eval.cmd`](evaluation/submit_eval.cmd) runs `mace_eval_configs` on a GPU node;
+- [`results/`](results/) contains the selected plots, CSV summaries, and energy-volume curves for the main model.
 
-The evaluation includes:
-
-- parity plots comparing MACE and DFT energies and forces;
-- error analysis separated by SiO₂ phase;
-- identification of configurations with comparatively large prediction errors;
-- calculation of energy-volume curves for several SiO₂ polymorphs;
-- comparison of models trained using different fractions of the available training data.
-
-### Energy-volume curves
-
-The equation-of-state evaluation compares the energy predicted by MACE as a function of volume for several SiO₂ phases.
-
-The standard EOS script is:
-
-```text
-scripts/eos_script.py
-```
-
-The corresponding results are stored in:
-
-```text
-results/eos_ev_curves/
-```
+The analysis scripts expect a reference dataset named `dataset_SiO2_filtered.extxyz` and MACE predictions named `dataset_SiO2_pred.xyz` in the working directory. Adjust the constants at the beginning of each script if different filenames or locations are used.
 
 ### Effect of training-set size
 
-The `evaluation/eos_dataset_size/` directory contains separate evaluations for models trained using 25%, 50%, and 75% of the original training dataset.
+[`eval_eos_dataset_size/`](eval_eos_dataset_size/) contains separate scripts, SLURM submission files, and energy-volume results for the models trained on 25%, 50%, and 75% of the available training data. The corresponding results for the 100% model are stored in [`results/eos_ev_curves/`](results/eos_ev_curves/).
 
-The directories:
-
-```text
-eos_ev_curves_25/
-eos_ev_curves_50/
-eos_ev_curves_75/
-```
-
-contain the corresponding energy-volume plots for the different SiO₂ polymorphs. These calculations were performed to assess how reducing the amount of training data affects the model predictions.
-
-The associated Python and SLURM submission scripts are included in the same directory.
+Together, these outputs support a direct comparison of how the amount of training data affects the predicted energy-volume curves across the seven SiO₂ polymorphs.
 
 ## Test example
 
-The `test/` directory contains a small example used to verify that the trained potential can be loaded and executed correctly.
-
-The example includes a structural relaxation and a short atomic trajectory. It is intended as a basic functionality check rather than a complete validation of the model.
-
-The test can be run using:
+[`test/`](test/) provides a short ASE/Langevin molecular-dynamics example that can be used as a basic model-loading and inference check:
 
 ```bash
-python test/run_test.py
+cd test
+python run_test.py
 ```
 
-The required Python environment is described in:
+The environment used for this example is recorded in [`test/requirements_mace_env.txt`](test/requirements_mace_env.txt). Before running it, update `model_paths` in `run_test.py` for the desired model; for example, the main model is located at `../models/100/ch64_L1_r6.model`. Select `cpu` or `cuda` according to the local installation.
 
-```text
-test/requirements_mace_env.txt
-```
+## Software
 
-Depending on the local installation, the model path or input structure path may need to be adjusted in `run_test.py`.
+The main software used in this project includes:
 
-## Requirements
-
-The main tools used in this project include:
-
-- Python
-- MACE
-- PyTorch
-- ASE
-- NumPy
-- Matplotlib
-
-The exact environment used for the test example is documented in:
-
-```text
-test/requirements_mace_env.txt
-```
-
-## Notes
-
-Large datasets are archived on Zenodo rather than stored directly in this repository.
-
-Generated prediction files, intermediate training checkpoints, temporary files, and SLURM `.log` and `.err` outputs are not included unless they are required to interpret the final results.
+- Python;
+- MACE and PyTorch;
+- ASE;
+- NumPy;
+- Matplotlib;
+- Quantum ESPRESSO for the reference DFT calculations.
 
 ## Citation
 
@@ -204,5 +159,4 @@ Diaz Rodriguez, H., Otero de la Roza, A., & Suárez Recio, J. (2026).
 Training and Test Datasets for a MACE Interatomic Potential for SiO2
 (Version 1.0) [Data set]. Zenodo.
 https://doi.org/10.5281/zenodo.21531329
-```
 ```
